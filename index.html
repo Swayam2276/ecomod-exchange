@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoMod Exchange — Modular Component-Swap Marketplace</title>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-alt: #eef5f0;
+      --ink: #12261d;
+      --muted: #4b6357;
+      --primary: #146c43;
+      --primary-dark: #0e4f31;
+      --primary-soft: #d9f2e4;
+      --accent: #0ea5e9;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #d5e2da;
+      --shadow: 0 8px 24px rgba(18, 38, 29, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header & Impact Strip */
+    .topbar {
+      background: linear-gradient(135deg, #0c3b25 0%, #146c43 60%, #1b8756 100%);
+      color: #ffffff;
+      padding: 20px 24px 22px;
+      border-bottom: 4px solid #34d399;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 {
+      font-size: 1.45rem;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+    .brand p {
+      font-size: 0.85rem;
+      color: #d1fae5;
+    }
+    .sdg-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #ecfdf5;
+      cursor: help;
+    }
+    .btn-reset {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.38);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-reset:hover { background: rgba(255,255,255,0.24); }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .impact-card {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      backdrop-filter: blur(4px);
+    }
+    .impact-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+    .impact-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .impact-sub {
+      font-size: 0.75rem;
+      color: #d1fae5;
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(18,38,29,0.04);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 24px;
+      max-width: 1228px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(20,108,67,0.25);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: 1.35rem; color: var(--ink); }
+    .section-head p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Filters Bar */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fbfdfb;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #86efac;
+      border-color: var(--primary);
+    }
+
+    /* Marketplace Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(18,38,29,0.11);
+    }
+    .card.swapped {
+      opacity: 0.72;
+      background: #f8faf9;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+    }
+    .soh-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .soh-high { background: #dcfce7; color: #166534; }
+    .soh-mid { background: #fef3c7; color: #92400e; }
+    .soh-low { background: #fee2e2; color: #991b1b; }
+
+    .card h3 { font-size: 1.05rem; line-height: 1.3; }
+    .meta-list {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+    .verified-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .price span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-warn:hover { background: #b45309; }
+    .btn-disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
+
+    /* Form Layout & Diagnostics */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.84rem; font-weight: 700; color: var(--ink); }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--primary); }
+
+    .alert {
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      border: 1px solid;
+    }
+    .alert-danger { background: var(--danger-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .alert-success { background: #dcfce7; border-color: #86efac; color: #14532d; }
+    .alert-info { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+
+    /* Gauge & Pin Checker */
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pin-checks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pin-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: #fafdfb;
+    }
+    .stat-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .stat-mini {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+    }
+    .stat-mini small { color: var(--muted); font-size: 0.74rem; display: block; }
+    .stat-mini strong { font-size: 1rem; color: var(--ink); }
+
+    /* 3D Hardware Blueprint */
+    .bp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .svg-stage {
+      background: radial-gradient(circle at 50% 35%, #163327 0%, #0b1c15 100%);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid #1f4d3a;
+      overflow: hidden;
+    }
+    #cartridge-group {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .exploded #cartridge-group {
+      transform: translate(98px, -62px);
+    }
+    .hotspot { cursor: pointer; transition: opacity 0.15s ease; }
+    .hotspot:hover { opacity: 0.85; }
+    .pin-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .pin-btn {
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8faf9;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .pin-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 18, 0.55);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal h3 { margin-bottom: 6px; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #0f2e20;
+      color: #ecfdf5;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      border-left: 4px solid #34d399;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .impact-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+      .card-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .card-grid, .form-grid, .filter-bar { grid-template-columns: 1fr; }
+      .pin-grid-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header + Live Impact Dashboard -->
+  <header class="topbar">
+    <div class="container">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="logo-badge">EM</div>
+          <div>
+            <h1>EcoMod Exchange</h1>
+            <p>Modular Device Architecture &amp; P2P Component-Swap Marketplace — Team Cyber Pulse (Bennett University)</p>
+          </div>
+        </div>
+        <div class="sdg-pills">
+          <span class="pill" title="Responsible Consumption and Production — Extends device lifecycle and diverts lithium e-waste">SDG 12 · Circular</span>
+          <span class="pill" title="Industry, Innovation and Infrastructure — Standardized EcoPin-6 slide-and-lock hardware">SDG 9 · Modular</span>
+          <span class="pill" title="Climate Action — Cuts embodied carbon from manufacturing replacement devices">SDG 13 · Climate</span>
+          <button class="btn-reset" id="resetDemoBtn" type="button">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="impact-label">Modules Swapped</div>
+          <div class="impact-value" id="metricSwapped">14</div>
+          <div class="impact-sub">Greater Noida / NCR Pilot</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-label">E-Waste Diverted</div>
+          <div class="impact-value"><span id="metricWaste">3.85</span> kg</div>
+          <div class="impact-sub">Avoided landfill hardware</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-label">Li-Ion Cells Saved</div>
+          <div class="impact-value" id="metricBatteries">11</div>
+          <div class="impact-sub">Reused or safely recycled</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-label">CO₂e Prevented</div>
+          <div class="impact-value"><span id="metricCo2">168</span> kg</div>
+          <div class="impact-sub">Embodied manufacturing savings</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Tab Bar -->
+  <nav class="nav-wrap" aria-label="EcoMod Exchange Sections">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="marketplace">1. Marketplace</button>
+      <button class="tab-btn" data-tab="list">2. List a Module</button>
+      <button class="tab-btn" data-tab="checker">3. Health &amp; Pin Checker</button>
+      <button class="tab-btn" data-tab="blueprint">4. 3D Hardware Blueprint</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: MARKETPLACE -->
+    <section class="panel active" id="tab-marketplace">
+      <div class="section-head">
+        <div>
+          <h2>Localized P2P Component Marketplace</h2>
+          <p>Browse EcoPin-6 verified smartphone &amp; laptop modules across Greater Noida &amp; Delhi NCR. Only modules &ge;75% SoH are permitted for peer resale.</p>
+        </div>
+        <strong id="listingCountText" style="font-size:0.88rem;color:var(--primary);"></strong>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Search module, chassis, or locality (e.g., Battery, Bennett, Gaur City)..." />
+        <select id="catFilter">
+          <option value="All">All Categories</option>
+          <option value="Battery Cartridge">Battery Cartridge</option>
+          <option value="Display Panel">Display Panel</option>
+          <option value="Camera Array">Camera Array</option>
+          <option value="Charging / I/O Board">Charging / I/O Board</option>
+        </select>
+        <select id="sohFilter">
+          <option value="0">Any Health (SoH)</option>
+          <option value="80">SoH &ge; 80%</option>
+          <option value="90">SoH &ge; 90%</option>
+        </select>
+        <select id="modeFilter">
+          <option value="All">Buy or Swap</option>
+          <option value="Buy">Buy Only</option>
+          <option value="Swap">Swap / Trade</option>
+        </select>
+      </div>
+
+      <div class="card-grid" id="marketplaceGrid"></div>
+    </section>
+
+    <!-- TAB 2: LIST A MODULE -->
+    <section class="panel" id="tab-list">
+      <div class="section-head">
+        <div>
+          <h2>List a Verified Module or Route for Safe Recycling</h2>
+          <p>Dual-Gate Sustainability Guard: Components under 75% State of Health (SoH) are automatically redirected to certified e-waste recyclers instead of peer resale.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <form class="box" id="listModuleForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="modTitle">Module Name &amp; Model</label>
+              <input type="text" id="modTitle" required placeholder="e.g., EcoMod 4500mAh Slide-Lock Battery Cartridge" />
+            </div>
+
+            <div class="field">
+              <label for="modCategory">Component Category</label>
+              <select id="modCategory">
+                <option value="Battery Cartridge">Battery Cartridge</option>
+                <option value="Display Panel">Display Panel</option>
+                <option value="Camera Array">Camera Array</option>
+                <option value="Charging / I/O Board">Charging / I/O Board</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="modTradeMode">Trade Mode</label>
+              <select id="modTradeMode">
+                <option value="Swap">Swap / Trade</option>
+                <option value="Buy">Buy Only</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="modPrice">Asking Price (₹ INR)</label>
+              <input type="number" id="modPrice" min="100" max="25000" value="1150" required />
+            </div>
+
+            <div class="field">
+              <label for="modLocation">Locality (Greater Noida / NCR)</label>
+              <input type="text" id="modLocation" value="Bennett University, TechZone 2" required />
+            </div>
+
+            <div class="field">
+              <label for="modSeller">Seller Name / Campus ID</label>
+              <input type="text" id="modSeller" value="Swayam (BU Section 57)" required />
+            </div>
+
+            <div class="field">
+              <label for="modCycles">Charge Cycles (if battery)</label>
+              <input type="number" id="modCycles" min="0" max="1500" value="185" />
+            </div>
+
+            <div class="field full">
+              <label for="modSoh">Verified State of Health (SoH): <span id="sohSliderVal" style="color:var(--primary);">88%</span></label>
+              <div class="slider-row">
+                <span style="font-size:0.78rem;color:var(--muted);">50%</span>
+                <input type="range" id="modSoh" min="50" max="100" value="88" />
+                <span style="font-size:0.78rem;color:var(--muted);">100%</span>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="modPinVerified" checked />
+                EcoPin-6 Connector Pins Inspected (No bent contacts, NTC thermistor &amp; I2C ID verified)
+              </label>
+            </div>
+          </div>
+
+          <!-- Safety Gate Warning for SoH < 75% -->
+          <div class="alert alert-danger" id="recycleGateBox" style="display:none;">
+            <strong>Safety Gate Triggered (SoH &lt; 75%):</strong> Degraded lithium-ion modules pose swelling and thermal-runaway risks and cannot be listed for peer-to-peer resale. Route this cartridge to our Greater Noida certified recycling partner for safe lithium recovery and a ₹250 EcoMod swap credit.
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-warn" id="recycleHandoffBtn">Complete Certified Recycling Handoff (+₹250 Credit)</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="publishBtn">Publish to Live Marketplace</button>
+            <button type="button" class="btn btn-outline" id="fillHealthyDemoBtn">Load Sample 92% Module</button>
+          </div>
+        </form>
+
+        <div class="box">
+          <h3 style="margin-bottom:10px;">Listing Standards &amp; Circular Policy</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
+            Validated with local mobile repair technicians during Milestone 1: batteries and screens account for <strong>80% of all repair requests</strong>. Every EcoMod Exchange listing enforces two non-negotiable gates:
+          </p>
+          <ul style="padding-left:18px;font-size:0.87rem;display:grid;gap:8px;color:var(--ink);">
+            <li><strong>Gate 1 — Health Floor (&ge;75% SoH):</strong> Keeps unstable or end-of-life cells out of student hands and routes them directly to CPCB-authorized recyclers.</li>
+            <li><strong>Gate 2 — EcoPin-6 Continuity:</strong> Confirms power, ground, NTC thermal sensing, and I2C EEPROM cycle telemetry match the open chassis spec.</li>
+            <li><strong>Local Campus Pickup:</strong> Reduces courier emissions by matching students across TechZone 2, Gaur City 2, Pari Chowk, and Knowledge Park III.</li>
+          </ul>
+          <div class="alert alert-info" id="recycleReceipt" style="display:none;margin-top:16px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HEALTH & PIN CHECKER -->
+    <section class="panel" id="tab-checker">
+      <div class="section-head">
+        <div>
+          <h2>Battery Telemetry &amp; EcoPin-6 Diagnostic Checker</h2>
+          <p>Compute real-time State of Health (SoH), resale grade, fair student price in ₹, and e-waste savings before listing.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="box">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:8px;">QUICK DIAGNOSTIC PRESETS</div>
+          <div class="preset-row">
+            <button type="button" class="btn btn-outline" data-preset="fresh">Fresh Cartridge (94%)</button>
+            <button type="button" class="btn btn-outline" data-preset="daily">1-Year Student Use (81%)</button>
+            <button type="button" class="btn btn-outline" data-preset="degraded">Degraded Cell (66% — Recycle)</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="diagRated">Rated Capacity (mAh)</label>
+              <input type="number" id="diagRated" value="4500" min="1500" max="8000" />
+            </div>
+            <div class="field">
+              <label for="diagMeasured">Measured Capacity (mAh)</label>
+              <input type="number" id="diagMeasured" value="3960" min="500" max="8000" />
+            </div>
+            <div class="field">
+              <label for="diagCycles">EEPROM Cycle Count</label>
+              <input type="number" id="diagCycles" value="210" min="0" max="1500" />
+            </div>
+            <div class="field">
+              <label for="diagRes">Internal Resistance (m&Omega;)</label>
+              <input type="number" id="diagRes" value="58" min="20" max="300" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label style="font-size:0.84rem;font-weight:700;">EcoPin-6 Continuity Verification</label>
+            <div class="pin-checks" id="pinChecksWrap">
+              <label class="pin-check-item"><input type="checkbox" class="pin-chk" checked /> Pin 1: VBAT+</label>
+              <label class="pin-check-item"><input type="checkbox" class="pin-chk" checked /> Pin 2: GND</label>
+              <label class="pin-check-item"><input type="checkbox" class="pin-chk" checked /> Pin 3: NTC Temp</label>
+              <label class="pin-check-item"><input type="checkbox" class="pin-chk" checked /> Pin 4: I2C SDA</label>
+              <label class="pin-check-item"><input type="checkbox" class="pin-chk" checked /> Pin 5: I2C SCL</label>
+              <label class="pin-check-item"><input type="checkbox" class="pin-chk" checked /> Pin 6: Lock Sense</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="box gauge-wrap">
+          <svg width="190" height="190" viewBox="0 0 180 180" aria-label="State of Health Gauge">
+            <circle cx="90" cy="90" r="74" fill="none" stroke="#e2ece6" stroke-width="14" />
+            <circle id="gaugeArc" cx="90" cy="90" r="74" fill="none" stroke="#146c43" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="56"
+                    transform="rotate(-90 90 90)" style="transition: stroke-dashoffset 0.4s ease, stroke 0.3s ease;" />
+            <text id="gaugePct" x="90" y="88" text-anchor="middle" font-size="34" font-weight="800" fill="#12261d">88%</text>
+            <text id="gaugeGrade" x="90" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#146c43">Grade A · Optimal</text>
+          </svg>
+
+          <div class="stat-mini-grid">
+            <div class="stat-mini">
+              <small>Estimated Fair Value</small>
+              <strong id="diagValue">₹1,240</strong>
+            </div>
+            <div class="stat-mini">
+              <small>EcoPin-6 Status</small>
+              <strong id="diagPinStatus">6/6 Verified</strong>
+            </div>
+            <div class="stat-mini">
+              <small>E-Waste Avoided</small>
+              <strong id="diagWaste">0.24 kg</strong>
+            </div>
+            <div class="stat-mini">
+              <small>Eligibility Verdict</small>
+              <strong id="diagVerdict">Eligible for Swap</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="sendToListingBtn" style="margin-top:16px;width:100%;">
+            Pre-fill Telemetry into "List a Module" &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 3D HARDWARE BLUEPRINT -->
+    <section class="panel" id="tab-blueprint">
+      <div class="section-head">
+        <div>
+          <h2>Interactive 3D Slide-and-Lock Hardware Blueprint</h2>
+          <p>Standardized EcoMod Chassis Bay + 4500mAh Li-Po Battery Cartridge with spring-loaded EcoPin-6 pogo-pin interface (zero glue, tool-free 5-second swap).</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="box">
+          <div class="bp-controls">
+            <button type="button" class="btn btn-primary" id="btnExploded">Exploded View</button>
+            <button type="button" class="btn btn-outline" id="btnLocked">Locked-In View</button>
+            <span style="font-size:0.82rem;color:var(--muted);margin-left:auto;">Click blue/green hotspots on diagram to inspect</span>
+          </div>
+
+          <div class="svg-stage exploded" id="blueprintStage">
+            <svg viewBox="0 0 560 360" width="100%" height="auto" role="img" aria-label="Isometric EcoMod Slide-and-Lock Chassis and Battery Cartridge">
+              <defs>
+                <linearGradient id="chassisGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+                <linearGradient id="bayGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+                <linearGradient id="battGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#047857" />
+                </linearGradient>
+              </defs>
+
+              <!-- Subtle isometric grid -->
+              <g stroke="rgba(52,211,153,0.12)" stroke-width="1">
+                <line x1="20" y1="260" x2="540" y2="260" />
+                <line x1="20" y1="300" x2="540" y2="300" />
+                <line x1="120" y1="40" x2="120" y2="340" />
+                <line x1="280" y1="40" x2="280" y2="340" />
+                <line x1="440" y1="40" x2="440" y2="340" />
+              </g>
+
+              <!-- Standardized Smartphone Chassis Frame -->
+              <g id="chassis-group">
+                <!-- Chassis Base Extrusion -->
+                <polygon points="70,220 260,115 395,190 205,295" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+                <polygon points="70,205 260,100 395,175 205,280" fill="url(#chassisGrad)" stroke="#94a3b8" stroke-width="2" />
+                <!-- Recessed Battery Bay -->
+                <polygon points="105,205 255,122 355,178 205,260" fill="url(#bayGrad)" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 3" />
+
+                <!-- Guide Rails Hotspot -->
+                <g class="hotspot" data-part="rails">
+                  <line x1="112" y1="208" x2="255" y2="128" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+                  <line x1="202" y1="255" x2="345" y2="176" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+                  <circle cx="155" cy="184" r="9" fill="#0ea5e9" stroke="#fff" stroke-width="2" />
+                  <text x="155" y="188" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">2</text>
+                </g>
+
+                <!-- EcoPin-6 Gold Contact Array on Bay Wall -->
+                <g class="hotspot" data-part="ecopin">
+                  <polygon points="118,200 185,238 194,232 127,194" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5" />
+                  <circle cx="132" cy="202" r="2.5" fill="#fff" />
+                  <circle cx="142" cy="208" r="2.5" fill="#fff" />
+                  <circle cx="152" cy="214" r="2.5" fill="#fff" />
+                  <circle cx="162" cy="220" r="2.5" fill="#fff" />
+                  <circle cx="172" cy="226" r="2.5" fill="#fff" />
+                  <circle cx="182" cy="232" r="2.5" fill="#fff" />
+                  <circle cx="158" cy="224" r="9" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+                  <text x="158" y="228" text-anchor="middle" font-size="10" font-weight="800" fill="#12261d">3</text>
+                </g>
+
+                <!-- Slide-Lock Mechanical Latch -->
+                <g class="hotspot" data-part="latch">
+                  <polygon points="342,172 365,185 352,193 329,180" fill="#34d399" stroke="#ecfdf5" stroke-width="1.5" />
+                  <circle cx="354" cy="182" r="9" fill="#10b981" stroke="#fff" stroke-width="2" />
+                  <text x="354" y="186" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1</text>
+                </g>
+              </g>
+
+              <!-- Removable Slide-and-Lock 4500mAh Battery Cartridge -->
+              <g id="cartridge-group">
+                <!-- Cartridge Side Thickness -->
+                <polygon points="122,202 252,130 338,178 208,250" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+                <!-- Cartridge Top Shell -->
+                <polygon points="122,188 252,116 338,164 208,236" fill="url(#battGrad)" stroke="#a7f3d0" stroke-width="2" />
+                <!-- Label -->
+                <text x="230" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#ecfdf5" transform="rotate(-29 230 176)">ECOMOD 4500mAh · Li-Po</text>
+                <text x="239" y="191" text-anchor="middle" font-size="9" font-weight="600" fill="#d1fae5" transform="rotate(-29 239 191)">ECOPIN-6 · 3.85V · 17.3Wh</text>
+
+                <!-- Shell Hotspot -->
+                <g class="hotspot" data-part="shell">
+                  <circle cx="270" cy="158" r="9" fill="#059669" stroke="#fff" stroke-width="2" />
+                  <text x="270" y="162" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">4</text>
+                </g>
+              </g>
+
+              <!-- Motion Arrow Legend -->
+              <text x="20" y="28" font-size="12" font-weight="700" fill="#a7f3d0">ISOMETRIC CAD BLUEPRINT · SCALE 1:1</text>
+              <text x="20" y="45" font-size="10" fill="#94a3b8">Chassis Bay: 82mm × 62mm × 5.4mm | Zero Adhesive | IP54 Gasket</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.6px;">Component Inspector</div>
+          <h3 id="partTitle" style="margin-top:4px;">1. Slide-Lock Mechanical Latch</h3>
+          <p id="partDesc" style="font-size:0.88rem;color:var(--muted);margin-top:6px;">
+            Spring-loaded stainless steel micro-latch rated for 1,000+ swap cycles. Eliminates factory adhesive strips so students can replace a degraded battery in under 5 seconds without heat guns or pry tools.
+          </p>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <div style="font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.6px;">EcoPin-6 Standardized Connector (Click Pins 1–6)</div>
+          <div class="pin-grid-6" id="pinButtonsWrap">
+            <button type="button" class="pin-btn active" data-pin="1">Pin 1</button>
+            <button type="button" class="pin-btn" data-pin="2">Pin 2</button>
+            <button type="button" class="pin-btn" data-pin="3">Pin 3</button>
+            <button type="button" class="pin-btn" data-pin="4">Pin 4</button>
+            <button type="button" class="pin-btn" data-pin="5">Pin 5</button>
+            <button type="button" class="pin-btn" data-pin="6">Pin 6</button>
+          </div>
+
+          <div class="alert alert-info" id="pinDetailBox" style="margin-top:8px;"></div>
+
+          <div class="stat-mini-grid" style="margin-top:14px;">
+            <div class="stat-mini">
+              <small>Target Swap Time</small>
+              <strong>&lt; 5 Seconds (Tool-Free)</strong>
+            </div>
+            <div class="stat-mini">
+              <small>Technician Validation</small>
+              <strong>80% Repairs = Batt + Screen</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Swap / Buy Modal -->
+  <div class="modal-backdrop" id="tradeModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Confirm EcoMod Exchange</h3>
+      <p id="modalSummary" style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;"></p>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="buyerName">Your Name / Campus ID</label>
+        <input type="text" id="buyerName" value="Rajiv Ranjan (S26CSEU3340)" />
+      </div>
+      <div class="field">
+        <label for="buyerNote">Pickup Point / Swap Proposal</label>
+        <textarea id="buyerNote" rows="2">Meet at Bennett University Main Gate / N-Block Cafe after 4 PM for EcoPin-6 quick test.</textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="closeModalBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmTradeBtn">Confirm Exchange</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>EcoMod Exchange</strong> · 2026CSAE102 Technology &amp; Sustainability (Milestone 2 Prototype)</span>
+      <span>Team Cyber Pulse: Swayam (S26CSEU3364) · Saurav Balhara (S26CSEU3354) · Rajiv Ranjan (S26CSEU3340) · Abhav Thapar (S26CSEU3356)</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "ecomod_exchange_m2_state_v1";
+
+    const DEFAULT_STATE = {
+      metrics: { swapped: 14, wasteKg: 3.85, batteries: 11, co2Kg: 168 },
+      listings: [
+        {
+          id: 1,
+          title: "EcoMod 4500mAh Slide-Lock Battery Cartridge",
+          category: "Battery Cartridge",
+          soh: 94,
+          cycles: 92,
+          price: 1299,
+          mode: "Swap",
+          location: "Bennett University, TechZone 2",
+          seller: "Arjun Verma (Hostel C4)",
+          pinVerified: true,
+          status: "available"
+        },
+        {
+          id: 2,
+          title: "6.5\" FHD+ Modular AMOLED Display Assembly",
+          category: "Display Panel",
+          soh: 91,
+          cycles: 0,
+          price: 2850,
+          mode: "Buy",
+          location: "Gaur City 2, Greater Noida West",
+          seller: "Neha Singh",
+          pinVerified: true,
+          status: "available"
+        },
+        {
+          id: 3,
+          title: "EcoMod 4500mAh Li-Po Cartridge (Backup Unit)",
+          category: "Battery Cartridge",
+          soh: 82,
+          cycles: 275,
+          price: 890,
+          mode: "Swap",
+          location: "Pari Chowk Metro, Greater Noida",
+          seller: "Karan Repair Hub",
+          pinVerified: true,
+          status: "available"
+        },
+        {
+          id: 4,
+          title: "50MP OIS Dual-Lens Modular Camera Block",
+          category: "Camera Array",
+          soh: 96,
+          cycles: 0,
+          price: 1950,
+          mode: "Buy",
+          location: "Knowledge Park III, Greater Noida",
+          seller: "Rohan Mehta",
+          pinVerified: true,
+          status: "available"
+        },
+        {
+          id: 5,
+          title: "USB-C PD 33W + EcoPin-6 Daughterboard",
+          category: "Charging / I/O Board",
+          soh: 89,
+          cycles: 0,
+          price: 650,
+          mode: "Buy",
+          location: "Alpha 1 Commercial Belt",
+          seller: "TechFix Greater Noida",
+          pinVerified: true,
+          status: "available"
+        },
+        {
+          id: 6,
+          title: "EcoMod 4500mAh High-Cycle Student Battery",
+          category: "Battery Cartridge",
+          soh: 77,
+          cycles: 390,
+          price: 690,
+          mode: "Swap",
+          location: "Noida Sector 62",
+          seller: "Ananya Sharma",
+          pinVerified: true,
+          status: "available"
+        }
+      ]
+    };
+
+    const PART_INFO = {
+      latch: {
+        title: "1. Slide-Lock Mechanical Latch",
+        desc: "Spring-loaded stainless steel micro-latch rated for 1,000+ swap cycles. Eliminates factory adhesive strips so students can replace a degraded battery in under 5 seconds without heat guns or pry tools."
+      },
+      rails: {
+        title: "2. Anodized Aluminum Guide Rails",
+        desc: "CNC-chamfered 6061 aluminum guide channels enforce exact linear alignment during insertion, preventing bending stress on the 6-pin gold contact array."
+      },
+      ecopin: {
+        title: "3. EcoPin-6 Gold-Plated Contact Array",
+        desc: "Standardized 6-pin spring-loaded pogo-pin header carrying power, ground, thermal sensing, I2C battery health EEPROM telemetry, and mechanical lock detection."
+      },
+      shell: {
+        title: "4. Flame-Retardant Li-Po Cartridge Shell",
+        desc: "UL94 V-0 polycarbonate protective casing enclosing the 4500mAh pouch cell (82mm × 62mm × 5.4mm) to prevent puncture damage during peer-to-peer handoffs and student commutes."
+      }
+    };
+
+    const PIN_SPECS = {
+      1: { name: "Pin 1 · VBAT+ (Main Power)", spec: "3.0V – 4.4V DC | Max 6.0A continuous | Gold-plated dual-leaf contact for 33W fast charging." },
+      2: { name: "Pin 2 · GND (Return Ground)", spec: "0V Reference | Low-impedance ground path paired with ESD protection diode." },
+      3: { name: "Pin 3 · NTC (Thermal Sensor)", spec: "10kΩ NTC thermistor readout | Cuts charging automatically if cell exceeds 45°C." },
+      4: { name: "Pin 4 · I2C SDA (Telemetry Data)", spec: "1.8V SMBus/I2C data line | Streams real-time SoH %, cycle count, and serial ID to EcoMod Exchange." },
+      5: { name: "Pin 5 · I2C SCL (Telemetry Clock)", spec: "100kHz clock line | Synchronizes encrypted health-verification handshake with chassis SoC." },
+      6: { name: "Pin 6 · LOCK_DET (Latch Sense)", spec: "Active-low hardware interlock | Safely powers down VBAT+ rail before cartridge is ejected." }
+    };
+
+    let state = loadState();
+    let activeListingId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function renderMetrics() {
+      document.getElementById("metricSwapped").textContent = state.metrics.swapped;
+      document.getElementById("metricWaste").textContent = state.metrics.wasteKg.toFixed(2);
+      document.getElementById("metricBatteries").textContent = state.metrics.batteries;
+      document.getElementById("metricCo2").textContent = Math.round(state.metrics.co2Kg);
+    }
+
+    function sohClass(soh) {
+      if (soh >= 85) return "soh-high";
+      if (soh >= 75) return "soh-mid";
+      return "soh-low";
+    }
+
+    function renderMarketplace() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const minSoh = Number(document.getElementById("sohFilter").value);
+      const mode = document.getElementById("modeFilter").value;
+
+      const filtered = state.listings.filter(item => {
+        const matchQ = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.location.toLowerCase().includes(q) ||
+          item.seller.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        const matchCat = cat === "All" || item.category === cat;
+        const matchSoh = item.soh >= minSoh;
+        const matchMode = mode === "All" || item.mode === mode;
+        return matchQ && matchCat && matchSoh && matchMode;
+      });
+
+      document.getElementById("listingCountText").textContent =
+        `Showing ${filtered.length} of ${state.listings.length} verified modules`;
+
+      const grid = document.getElementById("marketplaceGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="box" style="grid-column:1/-1;text-align:center;color:var(--muted);">No modules match your current filters. Try lowering the minimum SoH or clearing the search box.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isDone = item.status === "swapped";
+        const cycleRow = item.category === "Battery Cartridge"
+          ? `<div><strong>Cycles:</strong> ${item.cycles} logged on EEPROM</div>`
+          : `<div><strong>Condition:</strong> Bench-tested zero dead pixels / shorts</div>`;
+        return `
+          <article class="card ${isDone ? "swapped" : ""}">
+            <div class="card-top">
+              <span class="cat-tag">${item.category}</span>
+              <span class="soh-badge ${sohClass(item.soh)}">SoH ${item.soh}%</span>
+            </div>
+            <h3>${item.title}</h3>
+            <div class="verified-chip">&#10003; EcoPin-6 Verified</div>
+            <div class="meta-list">
+              ${cycleRow}
+              <div><strong>Location:</strong> ${item.location}</div>
+              <div><strong>Listed by:</strong> ${item.seller}</div>
+            </div>
+            <div class="card-foot">
+              <div class="price">
+                &#8377;${item.price.toLocaleString("en-IN")}
+                <span>${item.mode === "Swap" ? "Open to Swap / Cash" : "Direct Purchase"}</span>
+              </div>
+              ${isDone
+                ? `<button class="btn btn-disabled" disabled>Completed</button>`
+                : `<button class="btn btn-primary" onclick="openTradeModal(${item.id})">${item.mode === "Swap" ? "Propose Swap" : "Buy Module"}</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.openTradeModal = function(id) {
+      const item = state.listings.find(l => l.id === id);
+      if (!item) return;
+      activeListingId = id;
+      document.getElementById("modalTitle").textContent =
+        item.mode === "Swap" ? `Propose Swap: ${item.title}` : `Buy Module: ${item.title}`;
+      document.getElementById("modalSummary").textContent =
+        `₹${item.price.toLocaleString("en-IN")} · SoH ${item.soh}% · Pickup at ${item.location} (Seller: ${item.seller})`;
+      document.getElementById("tradeModal").classList.add("open");
+    };
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("tradeModal").classList.remove("open");
+    });
+
+    document.getElementById("confirmTradeBtn").addEventListener("click", () => {
+      const item = state.listings.find(l => l.id === activeListingId);
+      if (!item) return;
+      item.status = "swapped";
+      state.metrics.swapped += 1;
+      state.metrics.wasteKg += (item.category === "Battery Cartridge" ? 0.24 : 0.31);
+      if (item.category === "Battery Cartridge") state.metrics.batteries += 1;
+      state.metrics.co2Kg += 12;
+      saveState();
+      renderMetrics();
+      renderMarketplace();
+      document.getElementById("tradeModal").classList.remove("open");
+      showToast(`Exchange confirmed! Live SDG 12 & 13 impact metrics updated.`);
+    });
+
+    // Tab Navigation
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+    }
+
+    // Filters
+    ["searchInput", "catFilter", "sohFilter", "modeFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderMarketplace);
+      document.getElementById(id).addEventListener("change", renderMarketplace);
+    });
+
+    // List a Module & <75% Safety Gate
+    const modSoh = document.getElementById("modSoh");
+    const sohSliderVal = document.getElementById("sohSliderVal");
+    const recycleGateBox = document.getElementById("recycleGateBox");
+    const publishBtn = document.getElementById("publishBtn");
+
+    function updateSafetyGate() {
+      const v = Number(modSoh.value);
+      sohSliderVal.textContent = `${v}%`;
+      if (v < 75) {
+        sohSliderVal.style.color = "var(--danger)";
+        recycleGateBox.style.display = "block";
+        publishBtn.disabled = true;
+        publishBtn.className = "btn btn-disabled";
+        publishBtn.textContent = "Blocked (SoH < 75% — Use Recycling Handoff)";
+      } else {
+        sohSliderVal.style.color = "var(--primary)";
+        recycleGateBox.style.display = "none";
+        publishBtn.disabled = false;
+        publishBtn.className = "btn btn-primary";
+        publishBtn.textContent = "Publish to Live Marketplace";
+      }
+    }
+    modSoh.addEventListener("input", updateSafetyGate);
+
+    document.getElementById("recycleHandoffBtn").addEventListener("click", () => {
+      const title = document.getElementById("modTitle").value.trim() || "Degraded Li-Po Battery Cartridge";
+      const soh = Number(modSoh.value);
+      state.metrics.wasteKg += 0.24;
+      state.metrics.batteries += 1;
+      state.metrics.co2Kg += 8;
+      saveState();
+      renderMetrics();
+      const box = document.getElementById("recycleReceipt");
+      box.style.display = "block";
+      box.innerHTML = `<strong>Certified Recycling Token Issued (#ECO-REC-${Math.floor(1000 + Math.random()*9000)}):</strong> "${title}" (${soh}% SoH) scheduled for safe drop-off at Greater Noida CPCB Partner. +0.24 kg e-waste diverted and ₹250 swap credit logged.`;
+      showToast("Degraded module safely routed to certified recycler!");
+    });
+
+    document.getElementById("fillHealthyDemoBtn").addEventListener("click", () => {
+      document.getElementById("modTitle").value = "EcoMod 4500mAh Student Spare Cartridge";
+      document.getElementById("modCategory").value = "Battery Cartridge";
+      document.getElementById("modPrice").value = 1190;
+      document.getElementById("modCycles").value = 115;
+      modSoh.value = 92;
+      document.getElementById("modPinVerified").checked = true;
+      updateSafetyGate();
+    });
+
+    document.getElementById("listModuleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const soh = Number(modSoh.value);
+      if (soh < 75) return;
+      if (!document.getElementById("modPinVerified").checked) {
+        showToast("Please verify EcoPin-6 connector inspection before publishing.");
+        return;
+      }
+      const newListing = {
+        id: Date.now(),
+        title: document.getElementById("modTitle").value.trim(),
+        category: document.getElementById("modCategory").value,
+        soh,
+        cycles: Number(document.getElementById("modCycles").value) || 0,
+        price: Number(document.getElementById("modPrice").value),
+        mode: document.getElementById("modTradeMode").value,
+        location: document.getElementById("modLocation").value.trim(),
+        seller: document.getElementById("modSeller").value.trim(),
+        pinVerified: true,
+        status: "available"
+      };
+      state.listings.unshift(newListing);
+      saveState();
+      renderMarketplace();
+      e.target.reset();
+      modSoh.value = 88;
+      document.getElementById("modPinVerified").checked = true;
+      updateSafetyGate();
+      switchTab("marketplace");
+      showToast("Verified module published live to EcoMod Exchange!");
+    });
+
+    // Tab 3: Health & Pin Checker
+    function runDiagnostics() {
+      const rated = Math.max(1000, Number(document.getElementById("diagRated").value) || 4500);
+      const measured = Math.max(0, Number(document.getElementById("diagMeasured").value) || 0);
+      const cycles = Math.max(0, Number(document.getElementById("diagCycles").value) || 0);
+      const res = Math.max(10, Number(document.getElementById("diagRes").value) || 55);
+      const pinsOk = Array.from(document.querySelectorAll(".pin-chk")).filter(c => c.checked).length;
+
+      let rawSoh = Math.round((measured / rated) * 100);
+      if (res > 110) rawSoh -= 4;
+      const soh = Math.max(40, Math.min(100, rawSoh));
+
+      const circ = 465;
+      const offset = circ - (circ * soh) / 100;
+      const arc = document.getElementById("gaugeArc");
+      arc.style.strokeDashoffset = offset;
+
+      let color = "#146c43", grade = "Grade A · Optimal", verdict = "Eligible for Swap";
+      if (soh < 75 || pinsOk < 6) {
+        color = "#dc2626";
+        grade = pinsOk < 6 ? "Pin Fault Detected" : "Recycle Only (<75%)";
+        verdict = pinsOk < 6 ? "Repair Pins First" : "Route to Recycler";
+      } else if (soh < 85) {
+        color = "#d97706";
+        grade = "Grade B · Good";
+      }
+      arc.style.stroke = color;
+      document.getElementById("gaugePct").textContent = `${soh}%`;
+      const gEl = document.getElementById("gaugeGrade");
+      gEl.textContent = grade;
+      gEl.setAttribute("fill", color);
+
+      const estPrice = soh < 75 ? 250 : Math.max(450, Math.round((soh * 16.5) - (cycles * 0.7)));
+      document.getElementById("diagValue").textContent = soh < 75 ? "₹250 Recycle Credit" : `₹${estPrice.toLocaleString("en-IN")}`;
+      document.getElementById("diagPinStatus").textContent = `${pinsOk}/6 Verified`;
+      document.getElementById("diagVerdict").textContent = verdict;
+      return { soh, cycles, estPrice, pinsOk };
+    }
+
+    ["diagRated", "diagMeasured", "diagCycles", "diagRes"].forEach(id => {
+      document.getElementById(id).addEventListener("input", runDiagnostics);
+    });
+    document.querySelectorAll(".pin-chk").forEach(c => c.addEventListener("change", runDiagnostics));
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        document.querySelectorAll(".pin-chk").forEach(c => c.checked = true);
+        if (p === "fresh") {
+          diagRated.value = 4500; diagMeasured.value = 4230; diagCycles.value = 85; diagRes.value = 46;
+        } else if (p === "daily") {
+          diagRated.value = 4500; diagMeasured.value = 3645; diagCycles.value = 310; diagRes.value = 72;
+        } else {
+          diagRated.value = 4500; diagMeasured.value = 2970; diagCycles.value = 640; diagRes.value = 128;
+        }
+        runDiagnostics();
+      });
+    });
+
+    document.getElementById("sendToListingBtn").addEventListener("click", () => {
+      const d = runDiagnostics();
+      document.getElementById("modTitle").value = "EcoMod 4500mAh Diagnosed Battery Cartridge";
+      document.getElementById("modCategory").value = "Battery Cartridge";
+      document.getElementById("modPrice").value = d.estPrice;
+      document.getElementById("modCycles").value = d.cycles;
+      modSoh.value = Math.max(50, Math.min(100, d.soh));
+      document.getElementById("modPinVerified").checked = d.pinsOk === 6;
+      updateSafetyGate();
+      switchTab("list");
+      showToast(`Loaded ${d.soh}% SoH telemetry into List a Module.`);
+    });
+
+    // Tab 4: 3D Hardware Blueprint
+    const stage = document.getElementById("blueprintStage");
+    const btnExploded = document.getElementById("btnExploded");
+    const btnLocked = document.getElementById("btnLocked");
+
+    btnExploded.addEventListener("click", () => {
+      stage.classList.add("exploded");
+      btnExploded.className = "btn btn-primary";
+      btnLocked.className = "btn btn-outline";
+    });
+    btnLocked.addEventListener("click", () => {
+      stage.classList.remove("exploded");
+      btnLocked.className = "btn btn-primary";
+      btnExploded.className = "btn btn-outline";
+    });
+
+    document.querySelectorAll(".hotspot").forEach(hs => {
+      hs.addEventListener("click", () => {
+        const info = PART_INFO[hs.dataset.part];
+        if (!info) return;
+        document.getElementById("partTitle").textContent = info.title;
+        document.getElementById("partDesc").textContent = info.desc;
+      });
+    });
+
+    function selectPin(pinNum) {
+      document.querySelectorAll(".pin-btn").forEach(b => b.classList.toggle("active", b.dataset.pin === String(pinNum)));
+      const p = PIN_SPECS[pinNum];
+      document.getElementById("pinDetailBox").innerHTML = `<strong>${p.name}</strong><br/>${p.spec}`;
+    }
+    document.querySelectorAll(".pin-btn").forEach(b => {
+      b.addEventListener("click", () => selectPin(b.dataset.pin));
+    });
+
+    // Reset Demo
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      renderMetrics();
+      renderMarketplace();
+      showToast("Demo state reset to initial Greater Noida pilot data.");
+    });
+
+    // Initial Render
+    renderMetrics();
+    renderMarketplace();
+    updateSafetyGate();
+    runDiagnostics();
+    selectPin(1);
+  </script>
+</body>
+</html>
